@@ -1,0 +1,12 @@
+[
+  {
+    "id": "mh01",
+    "category": "multi_hop",
+    "question": "Which company paid the largest dividend this quarter, and what other announcements did it make?",
+    "gold_answer_facts": "<the correct company name + its other announcements, hand-verified against the corpus>",
+    "milestones": [
+      {"id": "m1", "type": "entity", "expect": "<correct max-payer company_name>"},
+      {"id": "m2", "type": "doc_set", "expect": ["<doc_id>", "<doc_id>"]}
+    ]
+  }
+]
