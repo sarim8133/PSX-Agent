@@ -20,3 +20,22 @@ def op_aggregate(records: list[Record], field: str | None = None,
         vals = [v for v in vals if v is not None]
         return {"mode": "sum", "field": field, "value": sum(vals), "n": len(vals)}
     raise ValueError(f"unknown aggregate mode: {mode}")
+
+
+def op_extremum(records: list[Record], field: str,
+                mode: str = "argmax", k: int = 1) -> dict:
+    keyed = [(r, _num(_resolve(r, field))) for r in records]
+    keyed = [(r, v) for r, v in keyed if v is not None]
+    # Tie-handling pre-commitment: doc_id ascending. Stable sort by doc_id first,
+    # then by value; equal values preserve doc_id-ascending order.
+    keyed.sort(key=lambda t: t[0].doc_id)
+    keyed.sort(key=lambda t: t[1], reverse=(mode != "argmin"))
+    n = k if mode == "top_k" else 1
+    top = keyed[:n]
+    return {
+        "mode": mode,
+        "field": field,
+        "items": [{"doc_id": r.doc_id, "company_name": r.company_name, "value": v}
+                  for r, v in top],
+        "records": [r for r, _ in top],
+    }
