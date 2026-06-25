@@ -39,3 +39,17 @@ def op_extremum(records: list[Record], field: str,
                   for r, v in top],
         "records": [r for r, _ in top],
     }
+
+
+def op_set_op(left: list[Record], right: list[Record],
+              mode: str = "difference", key: str = "company_name") -> dict:
+    lkeys = {_resolve(r, key) for r in left}
+    rkeys = {_resolve(r, key) for r in right}
+    if mode == "intersection":
+        keys = lkeys & rkeys
+    elif mode == "difference":
+        keys = lkeys - rkeys
+    else:
+        raise ValueError(f"unknown set_op mode: {mode}")
+    return {"mode": mode, "key": key,
+            "keys": sorted(k for k in keys if k is not None)}

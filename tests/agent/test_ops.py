@@ -42,3 +42,28 @@ def test_extremum_tie_breaks_by_doc_id_ascending():
     ]
     out = op_extremum(tied, field="financials.payout_amount", mode="argmax")
     assert out["items"][0]["doc_id"] == "a1"   # tie -> doc_id ascending
+
+
+from psxq.agent.ops import op_set_op
+from psxq.executor import execute
+from psxq.models import QueryPlan, Predicate
+
+
+def _companies_with(recs, signal):
+    plan = QueryPlan(path="structured",
+                     filters=[Predicate(field="announcement_signals", op="contains", value=signal)])
+    return execute(plan, recs)
+
+
+def test_set_op_difference_by_company(recs):
+    dividends = _companies_with(recs, "Dividend")        # Alpha, Beta
+    boards = _companies_with(recs, "Board Meeting")       # Beta, Gamma
+    out = op_set_op(dividends, boards, mode="difference", key="company_name")
+    assert out == {"mode": "difference", "key": "company_name", "keys": ["Alpha Ltd"]}
+
+
+def test_set_op_intersection_by_company(recs):
+    dividends = _companies_with(recs, "Dividend")
+    boards = _companies_with(recs, "Board Meeting")
+    out = op_set_op(dividends, boards, mode="intersection", key="company_name")
+    assert out["keys"] == ["Beta Ltd"]
