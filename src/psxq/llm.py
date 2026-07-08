@@ -25,7 +25,8 @@ def call_model(prompt: str, client=None, model: str = _DEFAULT_MODEL,
             return resp.text
         except Exception as e:
             msg = str(e).lower()
-            if any(x in msg for x in ("429", "quota", "rate", "resource_exhausted", "503", "unavailable")):
+            if any(x in msg for x in ("429", "quota", "rate", "resource_exhausted", "503", "unavailable",
+                                       "server disconnected", "remoteprotocol", "connection", "timeout")):
                 wait = (attempt + 1) * 15
                 print(f"[llm] throttled (attempt {attempt+1}), retrying in {wait}s...")
                 time.sleep(wait)
