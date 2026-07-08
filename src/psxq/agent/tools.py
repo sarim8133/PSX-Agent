@@ -9,7 +9,12 @@ from psxq.agent import ops
 
 
 def parse_action(raw: str) -> ToolCall:
-    return ToolCall(**json.loads(strip_fences(raw)))
+    s = strip_fences(raw)
+    start = s.find("{")
+    if start == -1:
+        raise ValueError(f"no JSON object in model output: {s!r}")
+    obj, _ = json.JSONDecoder().raw_decode(s, start)
+    return ToolCall(**obj)
 
 
 def _src(args: dict, results: list[list[Record]]) -> list[Record]:

@@ -22,7 +22,10 @@ def run_agent(question: str, records: list[Record], today: str,
             return AgentResult(question=question, answer=call.args.get("answer", ""),
                                trajectory=trajectory, stopped_reason="finish")
 
-        obs, produced = dispatch(call, results, records)
+        try:
+            obs, produced = dispatch(call, results, records)
+        except Exception as e:
+            obs, produced = {"error": str(e)}, None
         results.append(produced if produced is not None else [])
         trajectory.append(Step(call=call, observation=obs))
 

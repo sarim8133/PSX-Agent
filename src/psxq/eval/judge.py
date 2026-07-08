@@ -20,7 +20,7 @@ Return JSON only:
 def judge_answer(question: str, gold_facts, answer: str, context: str, client=None) -> dict:
     prompt = JUDGE_PROMPT.format(question=question, facts=gold_facts, context=context,
                                  answer=answer, nonce=time.time_ns())
-    raw = call_model(prompt, client=client)
+    raw = call_model(prompt, client=client, temperature=0.0)
     cleaned = strip_fences(raw)
     try:
         data = json.loads(cleaned)

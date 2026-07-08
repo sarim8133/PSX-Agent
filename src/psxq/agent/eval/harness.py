@@ -36,7 +36,8 @@ def run_agent_trial(gold: list[dict], records: list[Record], today: str,
     cell_counts = {"correct": 0, "luck": 0, "reasoning_ok_answer_failed": 0, "wrong": 0}
     nontermination = 0
 
-    for q in gold:
+    for qi, q in enumerate(gold, 1):
+        print(f"  [{qi}/{len(gold)}] {q['id']} ...", flush=True)
         res = run_agent(q["question"], records, today=today, client=client)
         if res.stopped_reason == "cap":
             nontermination += 1
@@ -65,7 +66,10 @@ def run_agent_trial(gold: list[dict], records: list[Record], today: str,
 
 def run_agent_eval(gold: list[dict], records: list[Record], today: str,
                    trials: int = 3, client=None) -> dict:
-    runs = [run_agent_trial(gold, records, today=today, client=client) for _ in range(trials)]
+    runs = []
+    for t in range(1, trials + 1):
+        print(f"\n=== Trial {t}/{trials} ===", flush=True)
+        runs.append(run_agent_trial(gold, records, today=today, client=client))
     cats = sorted({c for r in runs for c in r["category_correct"]})
     return {
         "trials": trials,
